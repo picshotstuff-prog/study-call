@@ -222,7 +222,9 @@ const SAMPLE = {
 async function api(body) {
   if (!LIVE) return fakeApi(body);
   const r = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
-  return r.json();
+  const txt = await r.text();
+  try { return JSON.parse(txt); }
+  catch (e) { throw new Error('скрипт відповів не JSON: ' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)); }
 }
 function fakeApi(b) {
   if (b.action === 'load') return {ok:true, quarterCode:SAMPLE.quarterCode, quarterLabel:lbl(SAMPLE.quarterCode), open:SAMPLE.open, projects:SAMPLE.projects, topics:SAMPLE.topics};
@@ -298,8 +300,13 @@ try { P.key = sessionStorage.getItem('pultKey') || ''; } catch (e) {}
 
 async function login(key) {
   $('pwErr').textContent = '';
-  const res = await api({action: 'load', key}).catch(() => ({ok: false, error: 'net'}));
-  if (!res.ok) { $('pwErr').textContent = res.error === 'auth' ? 'Невірний пароль.' : 'Не вдалося зʼєднатися з таблицею.'; return false; }
+  const res = await api({action: 'load', key}).catch(e => ({ok: false, error: 'net', detail: String(e && e.message || e)}));
+  if (!res.ok) {
+    $('pwErr').textContent = res.error === 'auth' ? 'Невірний пароль.'
+      : res.error === 'net' ? 'Не вдалося зʼєднатися з таблицею (' + res.detail + ').'
+      : 'Помилка скрипта: ' + res.error;
+    return false;
+  }
   P.key = key; try { sessionStorage.setItem('pultKey', key); } catch (e) {}
   P.data = res;
   $('loginBox').hidden = true; $('pultBody').hidden = false; $('tabs').hidden = false;
