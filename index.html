@@ -81,6 +81,18 @@ textarea{min-height:76px;resize:vertical}
 .x{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:var(--sand);color:var(--mute);cursor:pointer;font-size:20px}
 .send{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .send small{color:var(--mute);font-size:14px}
+.req{color:var(--or);font-family:inherit}
+.fld{margin:4px 0 14px}
+.fld>label,.fld>.fl{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.lead-tag{font-size:13px;color:var(--mute)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:42px;min-width:72px;padding:8px 16px;border:0;background:var(--sheet);font-weight:700;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button.on{background:var(--grad);color:#fff}
+.topic{display:flex;gap:8px;margin-bottom:8px}
+.topic input{flex:1}
+.bad{border-color:#d9480f!important;box-shadow:0 0 0 3px rgba(217,72,15,.15)}
+.seg.bad{border-color:#d9480f}
 .thanks{text-align:center;padding:30px 0}
 .thanks .big{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--grad);color:#fff;font-size:40px;line-height:1}
 .thanks h2{font-size:28px;margin:12px 0 8px}
@@ -89,7 +101,7 @@ textarea{min-height:76px;resize:vertical}
   <div class="sheet" id="formSheet">
     <span class="q" id="fQ">…</span>
     <h1>Що ви хотіли б обговорити на <span class="ac">навчальному колі</span>?</h1>
-    <p class="lead">Згадай, над чим працювали цього кварталу. Познач проекти, де були проблеми, і напиши, що тобі цікаво було б дізнатися.</p>
+    <p class="lead">Згадай, над чим працювали цього кварталу. Познач проекти, де виникли питання, і напиши, що тобі цікаво було б дізнатися.</p>
 
     <div class="blk">
       <h2>Твоє ім'я</h2>
@@ -99,13 +111,15 @@ textarea{min-height:76px;resize:vertical}
 
     <div class="blk">
       <h2>Проекти кварталу</h2>
-      <p class="hint">Увімкни «Були проблеми» біля проекту і коротко опиши, які саме.</p>
+      <p class="hint">Увімкни «Виникли питання» біля проекту, над яким працював(-ла), обери ліда й опиши, які питання виникли.</p>
       <div id="projList"><p class="empty">Завантажуємо проекти…</p></div>
     </div>
 
     <div class="blk">
-      <h2>Які теми тобі цікаві?</h2>
-      <textarea id="fOpen" placeholder="Напр.: як швидше робити рендер золота й металу"></textarea>
+      <h2>Що хочеш обговорити або дізнатися? <span class="req">*</span></h2>
+      <p class="hint"><b>Зверни увагу:</b> в одне поле пиши одну тему.</p>
+      <div id="topicList"></div>
+      <button type="button" class="ghost" id="addTopic">+ ще тема</button>
     </div>
 
     <div class="send"><button class="btn" id="fSend">Надіслати</button><small id="fMsg"></small></div>
@@ -140,7 +154,8 @@ th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 
 td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td select,td input{font-size:14px;padding:6px 8px;border-radius:8px;min-width:8.5em}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.t-p{background:#FFE7C4;color:#8a4a06}.t-o{background:#e6e9ff;color:#2f3aa0}
+.t-p{background:#FFE7C4;color:#8a4a06}.t-o{background:#e6e9ff;color:#2f3aa0}.t-c{background:#fde2e4;color:#9b1c31}
+.pl .ld{width:9em;flex:none;font-size:14px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet)}
 .empty{color:var(--mute);padding:18px 0;text-align:center}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
 
@@ -180,6 +195,7 @@ tr.moved td{background:light-dark(#fff0e4,#2e2218)}
         <div class="add">
           <input type="text" id="aCl" placeholder="Клієнт">
           <input type="text" id="aPr" placeholder="Проект">
+          <input type="text" id="aLd" placeholder="Лід (кілька — через кому)">
           <button class="ghost" id="aBtn">+ Додати проект</button>
         </div>
       </div>
@@ -189,7 +205,7 @@ tr.moved td{background:light-dark(#fff0e4,#2e2218)}
       <div class="stats" id="pStats"></div>
       <div class="flt">
         <select id="fltQ" aria-label="Квартал"></select>
-        <select id="fltT" aria-label="Тип"><option value="">Усі типи</option><option value="Проблема проекту">Проблеми проектів</option><option value="Побажання">Побажання</option></select>
+        <select id="fltT" aria-label="Тип"><option value="">Усі типи</option><option value="Питання по проекту">Питання по проектах</option><option value="Комунікація з лідом">Комунікація з лідом</option><option value="Тема для обговорення">Теми для обговорення</option></select>
         <select id="fltS" aria-label="Стан"><option value="">Усі</option><option value="new">Ще не розглянуті</option><option value="done">Пройдені</option><option value="moved">Перенесені</option></select>
         <button class="ghost" id="reload">↻ Оновити</button>
       </div>
@@ -202,7 +218,7 @@ tr.moved td{background:light-dark(#fff0e4,#2e2218)}
 <script>
 {
 /* ВСТАВ СЮДИ посилання веб-застосунку Apps Script (закінчується на /exec) */
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzpg_jIBmdNZ3qJ2A9IbyjRTKuTPm5_q1FGCEsUSIUmaLMBmShGe1qME2m8AanJias2/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz5wTpFgoKh3G86ZXUU4iw80vCLliXYb0BBmlskERqmxC_OVOlNn6h6S-PA8D1o9Zmx5A/exec';
 
 const LIVE = /^https:\/\/script\.google\.com\//.test(SCRIPT_URL);
 const $ = i => document.getElementById(i);
@@ -214,9 +230,10 @@ const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add
 /* ---- зразкові дані, поки посилання не вставлене ---- */
 const SAMPLE = {
   quarterCode: 'Q4 2026', open: true,
-  projects: [{id:1, client:'Spinora', project:'Fruit Fiesta Deluxe', on:true}, {id:2, client:'RedReel', project:'Viking Treasures', on:true}],
-  topics: [{row:5, id:'T-0001', quarter:'Q4 2026', type:'Проблема проекту', client:'Spinora', project:'Fruit Fiesta Deluxe', text:'Соковитість фруктів на символах — довго шукали матеріал', author:'Еліна', done:false, moved:false},
-           {row:6, id:'T-0002', quarter:'Q4 2026', type:'Побажання', client:'', project:'', text:'Анатомія кистей рук для персонажів', author:'', done:false, moved:false}]
+  projects: [{id:1, client:'Spinora', project:'Fruit Fiesta Deluxe', lead:'Стас', on:true}, {id:2, client:'RedReel', project:'Viking Treasures', lead:'Еля', on:true}],
+  leads: ['Еля', 'Стас'],
+  topics: [{row:5, id:'T-0001', quarter:'Q4 2026', type:'Питання по проекту', client:'Spinora', project:'Fruit Fiesta Deluxe', lead:'Стас', text:'Соковитість фруктів на символах — довго шукали матеріал', author:'Еліна', done:false, moved:false},
+           {row:6, id:'T-0002', quarter:'Q4 2026', type:'Тема для обговорення', client:'', project:'', lead:'', text:'Анатомія кистей рук для персонажів', author:'Анонімно', done:false, moved:false}]
 };
 
 async function api(body) {
@@ -227,51 +244,89 @@ async function api(body) {
   catch (e) { throw new Error('скрипт відповів не JSON: ' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)); }
 }
 function fakeApi(b) {
-  if (b.action === 'load') return {ok:true, quarterCode:SAMPLE.quarterCode, quarterLabel:lbl(SAMPLE.quarterCode), open:SAMPLE.open, projects:SAMPLE.projects, topics:SAMPLE.topics};
-  if (b.action === 'addProject') { const p = {id:Date.now(), client:b.client, project:b.project, on:true}; SAMPLE.projects.push(p); return {ok:true, project:p}; }
+  if (b.action === 'load') return {ok:true, quarterCode:SAMPLE.quarterCode, quarterLabel:lbl(SAMPLE.quarterCode), open:SAMPLE.open, projects:SAMPLE.projects, leads:SAMPLE.leads, topics:SAMPLE.topics};
+  if (b.action === 'addProject') { const p = {id:Date.now(), client:b.client, project:b.project, lead:b.lead || '', on:true}; SAMPLE.projects.push(p); return {ok:true, project:p}; }
   if (b.action === 'setQuarter') { SAMPLE.quarterCode = b.code.toUpperCase(); return {ok:true, quarterCode:SAMPLE.quarterCode, quarterLabel:lbl(SAMPLE.quarterCode)}; }
   return {ok:true};
 }
 
 /* ================= ФОРМА ================= */
-const F = {projects: [], draft: {}};
+const F = {projects: [], leads: [], st: {}, topics: ['']};
 function closed(title, text) {
   $('formSheet').innerHTML = `<div class="thanks"><div class="big">⏸</div><h2>${title}</h2><p class="lead">${text}</p></div>`;
 }
+const leadOpts = sel => '<option value="">Обери ліда</option>' + F.leads.map(l => `<option ${l === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
 function renderProjects() {
   $('projList').innerHTML = F.projects.length ? F.projects.map((p, id) => {
-    const d = F.draft[id], open = !!d;
-    return `<div class="pc${open ? ' open' : ''}" data-id="${id}"><div class="ph"><div class="pinfo"><b>${esc(p.project)}</b><span>${esc(p.client)}</span></div>
-    <label class="sw"><input type="checkbox" class="tg" id="tg${id}" ${open ? 'checked' : ''}> Були проблеми</label></div>
-    <div class="pb">${(d || ['']).map((v, i) => `<div class="prob"><textarea data-i="${i}" placeholder="Що саме було складно?">${esc(v)}</textarea>${i ? `<button type="button" class="x" data-i="${i}" aria-label="Видалити">×</button>` : ''}</div>`).join('')}
-    <button type="button" class="ghost addp">+ ще проблема</button></div></div>`;
+    const st = F.st[id], open = !!st;
+    const body = open ? `<div class="pb">
+      <div class="fld"><label for="ld${id}">Лід на проекті <span class="req">*</span></label>
+        <select id="ld${id}" data-k="lead">${leadOpts(st.lead)}</select></div>
+      <div class="fld"><span class="fl">Які питання виникли під час проекту? <span class="req">*</span></span>
+        ${st.qs.map((v, i) => `<div class="prob"><textarea data-k="q" data-i="${i}" id="q${id}_${i}" placeholder="Опиши одне питання">${esc(v)}</textarea>${i ? `<button type="button" class="x" data-rm="${i}" aria-label="Видалити">×</button>` : ''}</div>`).join('')}
+        <button type="button" class="ghost addq">+ ще питання</button></div>
+      <div class="fld"><span class="fl">Чи були складнощі в комунікації з лідом? <span class="req">*</span></span>
+        <div class="seg" id="seg${id}"><button type="button" data-comm="Так" class="${st.comm === 'Так' ? 'on' : ''}">Так</button><button type="button" data-comm="Ні" class="${st.comm === 'Ні' ? 'on' : ''}">Ні</button></div></div>
+      ${st.comm === 'Так' ? `<div class="fld"><label for="ct${id}">Що саме було складно в комунікації? <span class="req">*</span></label><textarea id="ct${id}" data-k="commText" placeholder="Напр.: пізно приходили правки, незрозумілі ТЗ">${esc(st.commText)}</textarea></div>` : ''}
+    </div>` : '';
+    return `<div class="pc${open ? ' open' : ''}" data-id="${id}"><div class="ph"><div class="pinfo"><b>${esc(p.project)}</b><span>${esc(p.client)}${p.lead ? ` · <span class="lead-tag">лід: ${esc(p.lead)}</span>` : ''}</span></div>
+    <label class="sw"><input type="checkbox" class="tg" id="tg${id}" ${open ? 'checked' : ''}> Виникли питання</label></div>${body}</div>`;
   }).join('') : '<p class="empty">Проектів цього кварталу поки немає — можна одразу перейти до тем нижче.</p>';
 }
-function syncDraft() { document.querySelectorAll('.pc.open').forEach(c => { F.draft[c.dataset.id] = [...c.querySelectorAll('textarea')].map(t => t.value); }); }
-
+function renderTopicsForm() {
+  $('topicList').innerHTML = F.topics.map((v, i) => `<div class="topic"><input type="text" id="tp${i}" data-i="${i}" value="${esc(v)}" placeholder="${i ? 'Ще одна тема' : 'Напр.: як швидше робити рендер золота й металу'}">${i ? `<button type="button" class="x" data-i="${i}" aria-label="Видалити">×</button>` : ''}</div>`).join('');
+}
 $('projList').addEventListener('change', e => {
-  if (!e.target.classList.contains('tg')) return;
-  syncDraft();
-  const id = e.target.closest('.pc').dataset.id;
-  if (e.target.checked) F.draft[id] = F.draft[id] || ['']; else delete F.draft[id];
-  renderProjects();
-  if (e.target.checked) { const t = document.querySelector(`.pc[data-id="${id}"] textarea`); t && t.focus(); }
+  const c = e.target.closest('.pc'); if (!c) return;
+  const id = c.dataset.id, p = F.projects[id];
+  if (e.target.classList.contains('tg')) {
+    if (e.target.checked) F.st[id] = {lead: F.leads.includes(p.lead) ? p.lead : '', qs: [''], comm: '', commText: ''}; else delete F.st[id];
+    renderProjects();
+    if (e.target.checked) { const t = $('q' + id + '_0'); t && t.focus(); }
+  } else if (e.target.dataset.k === 'lead') F.st[id].lead = e.target.value;
+});
+$('projList').addEventListener('input', e => {
+  const c = e.target.closest('.pc'); if (!c || !F.st[c.dataset.id]) return;
+  const st = F.st[c.dataset.id], k = e.target.dataset.k;
+  if (k === 'q') st.qs[+e.target.dataset.i] = e.target.value;
+  if (k === 'commText') st.commText = e.target.value;
+  e.target.classList.remove('bad');
 });
 $('projList').addEventListener('click', e => {
   const c = e.target.closest('.pc'); if (!c) return;
-  const id = c.dataset.id;
-  if (e.target.classList.contains('addp')) { syncDraft(); F.draft[id].push(''); renderProjects(); const ts = document.querySelectorAll(`.pc[data-id="${id}"] textarea`); ts[ts.length - 1].focus(); }
-  if (e.target.classList.contains('x')) { syncDraft(); F.draft[id].splice(+e.target.dataset.i, 1); renderProjects(); }
+  const id = c.dataset.id, st = F.st[id]; if (!st) return;
+  if (e.target.classList.contains('addq')) { st.qs.push(''); renderProjects(); $('q' + id + '_' + (st.qs.length - 1)).focus(); }
+  if (e.target.dataset.rm) { st.qs.splice(+e.target.dataset.rm, 1); renderProjects(); }
+  if (e.target.dataset.comm) { st.comm = e.target.dataset.comm; renderProjects(); if (st.comm === 'Так') $('ct' + id).focus(); }
 });
-$('fSend').addEventListener('click', async () => {
-  syncDraft();
-  const problems = [];
-  for (const [id, arr] of Object.entries(F.draft)) {
-    const p = F.projects[id];
-    arr.filter(v => v.trim()).forEach(v => problems.push({client: p.client, project: p.project, text: v.trim()}));
+$('topicList').addEventListener('input', e => { F.topics[+e.target.dataset.i] = e.target.value; e.target.classList.remove('bad'); });
+$('topicList').addEventListener('click', e => { if (e.target.classList.contains('x')) { F.topics.splice(+e.target.dataset.i, 1); renderTopicsForm(); } });
+$('addTopic').addEventListener('click', () => { F.topics.push(''); renderTopicsForm(); $('tp' + (F.topics.length - 1)).focus(); });
+
+function validate() {
+  document.querySelectorAll('.bad').forEach(el => el.classList.remove('bad'));
+  const bad = [];
+  for (const [id, st] of Object.entries(F.st)) {
+    if (!st.lead) bad.push($('ld' + id));
+    if (!st.qs.some(q => q.trim())) bad.push($('q' + id + '_0'));
+    if (!st.comm) bad.push($('seg' + id));
+    if (st.comm === 'Так' && !st.commText.trim()) bad.push($('ct' + id));
   }
-  const payload = {action: 'submit', name: $('fName').value.trim(), problems, open: $('fOpen').value.trim()};
-  if (!problems.length && !payload.open) { $('fMsg').innerHTML = '<span class="err">Додай хоча б одну проблему або тему.</span>'; return; }
+  if (!F.topics.some(t => t.trim())) bad.push($('tp0'));
+  bad.forEach(el => el && el.classList.add('bad'));
+  if (bad[0]) bad[0].scrollIntoView({behavior: 'smooth', block: 'center'});
+  return !bad.length;
+}
+$('fSend').addEventListener('click', async () => {
+  $('fMsg').textContent = '';
+  if (!validate()) { $('fMsg').innerHTML = '<span class="err">Заповни обовʼязкові поля, позначені *</span>'; return; }
+  const problems = [], comms = [];
+  for (const [id, st] of Object.entries(F.st)) {
+    const p = F.projects[id];
+    st.qs.filter(q => q.trim()).forEach(q => problems.push({client: p.client, project: p.project, lead: st.lead, text: q.trim()}));
+    if (st.comm === 'Так') comms.push({client: p.client, project: p.project, lead: st.lead, text: st.commText.trim()});
+  }
+  const payload = {action: 'submit', name: $('fName').value.trim() || 'Анонімно', problems, comms, topics: F.topics.map(t => t.trim()).filter(t => t)};
   if (!LIVE) { $('fMsg').innerHTML = '<span class="err">Форма ще не підключена до таблиці.</span>'; return; }
   const btn = $('fSend'); btn.disabled = true; $('fMsg').textContent = 'Надсилаємо…';
   try {
@@ -281,16 +336,17 @@ $('fSend').addEventListener('click', async () => {
     $('again').onclick = () => location.reload();
   } catch (err) {
     btn.disabled = false;
-    $('fMsg').innerHTML = '<span class="err">Не вдалося надіслати. Спробуй ще раз або напиши PM.</span>';
+    $('fMsg').innerHTML = '<span class="err">Не вдалося надіслати: ' + esc(err.message) + '</span>';
   }
 });
 async function startForm() {
+  renderTopicsForm();
   let cfg;
-  try { cfg = LIVE ? await (await fetch(SCRIPT_URL)).json() : {quarterLabel: lbl(SAMPLE.quarterCode), open: SAMPLE.open, projects: SAMPLE.projects.filter(p => p.on)}; }
+  try { cfg = LIVE ? await (await fetch(SCRIPT_URL)).json() : {quarterLabel: lbl(SAMPLE.quarterCode), open: SAMPLE.open, projects: SAMPLE.projects.filter(p => p.on), leads: SAMPLE.leads}; }
   catch (e) { $('projList').innerHTML = '<p class="empty err">Не вдалося завантажити проекти. Онови сторінку.</p>'; return; }
   $('fQ').textContent = cfg.quarterLabel || '';
   if (!cfg.open) return closed('Прийом відповідей закрито', 'Форма відкриється на наступний квартал.');
-  F.projects = cfg.projects || [];
+  F.projects = cfg.projects || []; F.leads = cfg.leads || [];
   renderProjects();
 }
 
@@ -321,12 +377,14 @@ async function cmd(body, okMsg) {
 function renderPult(resetFilter) {
   const D = P.data;
   $('pQ').value = D.quarterCode; $('pQlbl').textContent = lbl(D.quarterCode); $('pOpen').checked = D.open;
-  $('pProj').innerHTML = D.projects.length ? D.projects.map(p => `<li><input type="checkbox" class="ck" data-id="${esc(p.id)}" id="pp${esc(p.id)}" ${p.on ? 'checked' : ''} aria-label="Показувати у формі"><span>${esc(p.project)}<small>${esc(p.client)}</small></span><button class="rm" data-id="${esc(p.id)}" aria-label="Видалити проект">×</button></li>`).join('') : '<li class="muted">Додай проекти цього кварталу.</li>';
+  $('pProj').innerHTML = D.projects.length ? D.projects.map(p => `<li><input type="checkbox" class="ck" data-id="${esc(p.id)}" id="pp${esc(p.id)}" ${p.on ? 'checked' : ''} aria-label="Показувати у формі"><span>${esc(p.project)}<small>${esc(p.client)}</small></span><input class="ld" data-id="${esc(p.id)}" id="ld_${esc(p.id)}" value="${esc(p.lead || '')}" placeholder="Лід" aria-label="Лід проекту"><button class="rm" data-id="${esc(p.id)}" aria-label="Видалити проект">×</button></li>`).join('') : '<li class="muted">Додай проекти цього кварталу.</li>';
   const qs = [...new Set([D.quarterCode, ...D.topics.map(t => t.quarter)])].sort((a, b) => b.slice(3).localeCompare(a.slice(3)) || b.localeCompare(a));
   const cur = resetFilter ? D.quarterCode : ($('fltQ').value || D.quarterCode);
   $('fltQ').innerHTML = '<option value="*">Усі квартали</option>' + qs.map(q => `<option value="${esc(q)}" ${q === cur ? 'selected' : ''}>${esc(lbl(q))}</option>`).join('');
   renderTopics();
 }
+const TAG = {'Питання по проекту': ['t-p', 'Питання'], 'Комунікація з лідом': ['t-c', 'Комунікація'], 'Тема для обговорення': ['t-o', 'Тема'],
+  'Проблема проекту': ['t-p', 'Питання'], 'Побажання': ['t-o', 'Тема']};
 function renderTopics() {
   const D = P.data, fq = $('fltQ').value, ft = $('fltT').value, fs = $('fltS').value;
   // перенесені з минулих кварталів показуємо і в поточному
@@ -338,8 +396,8 @@ function renderTopics() {
   $('pRows').innerHTML = rows.length ? rows.map(t => {
     const i = D.topics.indexOf(t);
     return `<tr class="${t.done ? 'done' : t.moved ? 'moved' : ''}"><td data-l="Тема">${esc(t.text)}${fq !== '*' && t.quarter !== fq ? ` <small class="muted">(з ${esc(lbl(t.quarter))})</small>` : ''}</td>
-    <td data-l="Тип"><span class="tag ${t.type === 'Побажання' ? 't-o' : 't-p'}">${t.type === 'Побажання' ? 'Побажання' : 'Проблема'}</span>${t.project ? `<br><small>${esc(t.client)} — ${esc(t.project)}</small>` : ''}</td>
-    <td data-l="Автор">${t.author ? esc(t.author) : '<span class="muted">анонімно</span>'}</td>
+    <td data-l="Тип"><span class="tag ${TAG[t.type] ? TAG[t.type][0] : 't-p'}">${esc(TAG[t.type] ? TAG[t.type][1] : t.type)}</span>${t.project ? `<br><small>${esc(t.client)} — ${esc(t.project)}${t.lead ? ' · лід ' + esc(t.lead) : ''}</small>` : ''}</td>
+    <td data-l="Автор">${t.author && t.author !== 'Анонімно' ? esc(t.author) : '<span class="muted">Анонімно</span>'}</td>
     <td data-l="Пройдено" class="c"><input type="checkbox" class="ck tk" data-i="${i}" data-f="done" id="d${i}" ${t.done ? 'checked' : ''}></td>
     <td data-l="Перенесено" class="c"><input type="checkbox" class="ck tk" data-i="${i}" data-f="moved" id="m${i}" ${t.moved ? 'checked' : ''}></td></tr>`;
   }).join('') : '<tr><td colspan="5" class="empty">Тем за цим фільтром немає.</td></tr>';
@@ -356,6 +414,12 @@ $('pOpen').addEventListener('change', async e => {
   if (res.ok) P.data.open = e.target.checked; else e.target.checked = !e.target.checked;
 });
 $('pProj').addEventListener('change', async e => {
+  if (e.target.classList.contains('ld')) {
+    const pr = P.data.projects.find(x => String(x.id) === e.target.dataset.id); if (!pr) return;
+    const res = await cmd({action: 'setLead', id: pr.id, lead: e.target.value.trim()}, 'Ліда збережено');
+    if (res.ok) pr.lead = e.target.value.trim();
+    return;
+  }
   const p = P.data.projects.find(x => String(x.id) === e.target.dataset.id); if (!p) return;
   const res = await cmd({action: 'toggleProject', id: p.id, on: e.target.checked}, e.target.checked ? 'Проект у формі' : 'Проект прибрано з форми');
   if (res.ok) p.on = e.target.checked; else e.target.checked = !e.target.checked;
@@ -367,10 +431,10 @@ $('pProj').addEventListener('click', async e => {
   if (res.ok) { P.data.projects = P.data.projects.filter(x => String(x.id) !== id); renderPult(); }
 });
 $('aBtn').addEventListener('click', async () => {
-  const client = $('aCl').value.trim(), project = $('aPr').value.trim();
+  const client = $('aCl').value.trim(), project = $('aPr').value.trim(), lead = $('aLd').value.trim();
   if (!client || !project) return toast('Вкажи клієнта і проект');
-  const res = await cmd({action: 'addProject', client, project}, 'Проект додано');
-  if (res.ok) { P.data.projects.push(res.project); $('aCl').value = $('aPr').value = ''; renderPult(); }
+  const res = await cmd({action: 'addProject', client, project, lead}, 'Проект додано');
+  if (res.ok) { P.data.projects.push(res.project); $('aCl').value = $('aPr').value = $('aLd').value = ''; renderPult(); }
 });
 ['fltQ', 'fltT', 'fltS'].forEach(id => $(id).addEventListener('change', renderTopics));
 $('reload').addEventListener('click', () => login(P.key));
